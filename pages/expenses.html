@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daromad | Statistika</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body class="dashboard-page">
+    <nav class="dashboard-nav">
+        <div class="logo">
+            <i class="fas fa-chart-simple"></i>
+            <h2>Daromad Paneli</h2>
+        </div>
+        <div class="nav-links">
+            <a href="income.html"><i class="fas fa-clipboard-list"></i> Buyurtmalar</a>
+            <a href="expenses.html" class="active"><i class="fas fa-chart-line"></i> Daromad</a>
+            <a href="workers.html"><i class="fas fa-users"></i> Xodimlar</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Sozlamalar</a>
+        </div>
+    </nav>
+    
+    <main class="dashboard-content">
+        <div class="revenue-stats">
+            <div class="revenue-card">
+                <h3>Bugungi daromad</h3>
+                <div class="revenue-amount" id="todayRevenue">0</div>
+                <small>so'm</small>
+            </div>
+            <div class="revenue-card">
+                <h3>Haftalik daromad</h3>
+                <div class="revenue-amount" id="weeklyRevenue">0</div>
+                <small>so'm</small>
+            </div>
+            <div class="revenue-card">
+                <h3>Oylik daromad</h3>
+                <div class="revenue-amount" id="monthlyRevenue">0</div>
+                <small>so'm</small>
+            </div>
+        </div>
+        
+        <div class="popular-items">
+            <h3><i class="fas fa-fire"></i> Eng ko'p sotilganlar</h3>
+            <div id="popularItemsList"></div>
+        </div>
+    </main>
+    
+    <script src="../assets/js/core/storage.js"></script>
+    <script>
+        const orders = Storage.get('orders') || [];
+        
+        const today = new Date().toDateString();
+        const todayOrders = orders.filter(o => new Date(o.date).toDateString() === today);
+        const weeklyOrders = orders.filter(o => {
+            const diff = (new Date() - new Date(o.date)) / (1000 * 3600 * 24);
+            return diff <= 7;
+        });
+        const monthlyOrders = orders.filter(o => {
+            const diff = (new Date() - new Date(o.date)) / (1000 * 3600 * 24);
+            return diff <= 30;
+        });
+        
+        document.getElementById('todayRevenue').textContent = todayOrders.reduce((s,o) => s + o.totalAmount, 0).toLocaleString();
+        document.getElementById('weeklyRevenue').textContent = weeklyOrders.reduce((s,o) => s + o.totalAmount, 0).toLocaleString();
+        document.getElementById('monthlyRevenue').textContent = monthlyOrders.reduce((s,o) => s + o.totalAmount, 0).toLocaleString();
+        
+        // Popular items
+        const itemSales = {};
+        orders.forEach(order => {
+            order.items.forEach(item => {
+                itemSales[item.name] = (itemSales[item.name] || 0) + item.quantity;
+            });
+        });
+        
+        const sorted = Object.entries(itemSales).sort((a,b) => b[1] - a[1]).slice(0,5);
+        const popularHtml = sorted.map(([name, qty]) => `
+            <div class="popular-item">
+                <span>${name}</span>
+                <strong>${qty} ta</strong>
+            </div>
+        `).join('');
+        
+        document.getElementById('popularItemsList').innerHTML = popularHtml || '<p>Ma\'lumot yo\'q</p>';
+    </script>
+</body>
+</html>

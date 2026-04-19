@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyurtmalar | Oshxona</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body class="dashboard-page">
+    <nav class="dashboard-nav">
+        <div class="logo">
+            <i class="fas fa-kitchen-set"></i>
+            <h2>Oshxona Paneli</h2>
+        </div>
+        <div class="nav-links">
+            <a href="income.html" class="active"><i class="fas fa-clipboard-list"></i> Buyurtmalar</a>
+            <a href="expenses.html"><i class="fas fa-chart-line"></i> Daromad</a>
+            <a href="workers.html"><i class="fas fa-users"></i> Xodimlar</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Sozlamalar</a>
+            <a href="../index.html"><i class="fas fa-arrow-left"></i> Mijozlar uchun</a>
+        </div>
+    </nav>
+    
+    <main class="dashboard-content">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-shopping-cart"></i>
+                <div>
+                    <h3 id="totalOrders">0</h3>
+                    <p>Bugungi buyurtmalar</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-dollar-sign"></i>
+                <div>
+                    <h3 id="totalRevenue">0</h3>
+                    <p>Umumiy daromad</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-hourglass-half"></i>
+                <div>
+                    <h3 id="pendingOrders">0</h3>
+                    <p>Kutilayotgan</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="orders-board">
+            <h2><i class="fas fa-tasks"></i> Faol buyurtmalar</h2>
+            <div class="orders-list" id="kitchenOrdersList">
+                <div class="empty-state">
+                    <i class="fas fa-check-circle"></i>
+                    <p>Yangi buyurtmalar yo'q</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script src="../assets/js/core/storage.js"></script>
+    <script src="../assets/js/modules/calc.js"></script>
+    <script>
+        function renderKitchenOrders() {
+            const orders = Storage.get('orders') || [];
+            const container = document.getElementById('kitchenOrdersList');
+            
+            if(orders.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><p>Yangi buyurtmalar yo\'q</p></div>';
+                return;
+            }
+            
+            container.innerHTML = orders.map(order => `
+                <div class="order-card" data-order-id="${order.id}">
+                    <div class="order-header">
+                        <span class="order-id">#${order.id.slice(-6)}</span>
+                        <span class="order-status status-${order.status}">${order.status}</span>
+                    </div>
+                    <div class="order-items">
+                        ${order.items.map(item => `<div>${item.quantity}x ${item.name}</div>`).join('')}
+                    </div>
+                    <div class="order-footer">
+                        <span>${order.totalAmount} so'm</span>
+                        <div class="order-actions">
+                            ${order.status === 'new' ? '<button class="btn-status" data-status="cooking">🔥 Pishirish</button>' : ''}
+                            ${order.status === 'cooking' ? '<button class="btn-status" data-status="ready">✅ Tayyor</button>' : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update stats
+            const totalRev = orders.reduce((sum, o) => sum + o.totalAmount, 0);
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalRevenue').textContent = totalRev.toLocaleString();
+            document.getElementById('pendingOrders').textContent = orders.filter(o => o.status !== 'ready').length;
+            
+            // Add event listeners
+            document.querySelectorAll('.btn-status').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const orderCard = btn.closest('.order-card');
+                    const orderId = orderCard.dataset.orderId;
+                    const newStatus = btn.dataset.status;
+                    updateOrderStatus(orderId, newStatus);
+                });
+            });
+        }
+        
+        function updateOrderStatus(orderId, newStatus) {
+            let orders = Storage.get('orders') || [];
+            orders = orders.map(order => {
+                if(order.id === orderId) order.status = newStatus;
+                return order;
+            });
+            Storage.set('orders', orders);
+            renderKitchenOrders();
+            
+            // Play notification sound for new orders
+            if(newStatus === 'cooking') {
+                const audio = new Audio('https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3');
+                audio.play();
+            }
+        }
+        
+        setInterval(() => {
+            renderKitchenOrders();
+        }, 3000);
+        
+        renderKitchenOrders();
+    </script>
+</body>
+</html>

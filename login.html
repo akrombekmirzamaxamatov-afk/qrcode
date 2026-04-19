@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kirish | QR-Restoran</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-utensils"></i>
+                <h1 data-i18n="app_name">QR-Restoran</h1>
+                <p data-i18n="login_subtitle">Tizimga kiring</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="loginEmail" placeholder="Email" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Parol" required>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span data-i18n="login">Kirish</span>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p><span data-i18n="no_account">Hisobingiz yo'qmi?</span> <a href="register.html" data-i18n="register">Ro'yxatdan o'tish</a></p>
+                <p><a href="index.html" data-i18n="continue_as_guest">Mehmon sifatida davom etish</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="assets/js/core/storage.js"></script>
+    <script src="assets/js/modules/lang.js"></script>
+    <script>
+        document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if(email === 'admin@qr.com' && password === 'admin123') {
+                localStorage.setItem('currentUser', JSON.stringify({ email, role: 'admin' }));
+                window.location.href = 'pages/income.html';
+            } else if(email && password) {
+                localStorage.setItem('currentUser', JSON.stringify({ email, role: 'user' }));
+                window.location.href = 'index.html';
+            } else {
+                alert('Xato email yoki parol! Demo: admin@qr.com / admin123');
+            }
+        });
+    </script>
+</body>
+</html>
